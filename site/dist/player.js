@@ -2,6 +2,7 @@
   "use strict";
   const config = window.RADIO_CONFIG || {};
   const audio = document.getElementById("radioAudio");
+  audio.crossOrigin = "anonymous";
   const radio = document.querySelector(".radio");
   const button = document.getElementById("playButton");
   const label = document.getElementById("playLabel");
