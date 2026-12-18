@@ -72,6 +72,15 @@
   }
   function play() {
     if (state === "playing" || state === "loading") return;
+    if (config.streamUrl) {
+      currentTrack = { title: config.stationName || "Территория гор" };
+      initAudioGraph();
+      if (audioContext && audioContext.state === "suspended") audioContext.resume();
+      render("loading", "Подключаемся к прямому эфиру…");
+      audio.src = config.streamUrl;
+      audio.play().catch(fail);
+      return;
+    }
     const firstTrack = config.jingle || chooseTrack();
     if (!firstTrack) { render("error", "Музыка пока не добавлена."); return; }
     startTrack(firstTrack);
@@ -83,7 +92,7 @@
   button.addEventListener("click", () => state === "playing" || state === "loading" ? stop() : play());
   audio.addEventListener("playing", () => render("playing"));
   audio.addEventListener("error", fail);
-  audio.addEventListener("ended", playNext);
+  audio.addEventListener("ended", () => config.streamUrl ? render("ready", "Эфир завершён.") : playNext());
   audio.addEventListener("pause", () => { if (state === "playing") render("ready"); });
 
   function updateVolume() {
